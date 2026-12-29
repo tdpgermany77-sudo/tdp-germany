@@ -183,23 +183,37 @@ document.getElementById('year').textContent = new Date().getFullYear();
   // ---- Social highlights (embeds + text mentions) ----
   show('newsLeadersHead', leaders.length);
   if (leadWrap) {
-    var needsIG = false, needsTW = false;
-    leadWrap.innerHTML = leaders.map(function (p) {
+    // Instagram and X are only contacted after the visitor clicks (GDPR).
+    var placeholder = function (p, i, name) {
+      return '<div class="post-embed"><div class="post-consent">' +
+        '<span class="post__badge post__badge--' + (name === 'X' ? 'x' : 'instagram') + '">' + name + '</span>' +
+        '<p>This post is on ' + name + '. If you show it here, ' + name + ' receives your IP address and may set cookies. ' +
+        '<a href="privacy.html">Privacy Policy</a></p>' +
+        '<button type="button" class="btn btn--primary" data-embed="' + i + '">Show ' + name + ' post</button>' +
+        '<a class="post__link" href="' + esc(p.url) + '" target="_blank" rel="noopener">Open on ' + name + ' →</a>' +
+      '</div></div>';
+    };
+    var embedHtml = function (p, isX) {
+      if (isX) return '<blockquote class="twitter-tweet" data-dnt="true"><a href="' + esc(p.url) + '"></a></blockquote>';
+      return '<blockquote class="instagram-media" ' +
+        'data-instgrm-permalink="' + esc(String(p.url).split('?')[0]) + '?utm_source=ig_embed" data-instgrm-version="14" ' +
+        'style="background:#fff;border:0;border-radius:14px;margin:0 auto;max-width:540px;width:100%"></blockquote>';
+    };
+    var loadScript = function (id, src, ready) {
+      var s = document.getElementById(id);
+      if (!s) {
+        s = document.createElement('script');
+        s.id = id; s.async = true; s.src = src;
+        document.body.appendChild(s);
+      }
+      s.addEventListener('load', ready);
+      ready();
+    };
+
+    leadWrap.innerHTML = leaders.map(function (p, i) {
       var plat = (p.platform || 'post').toLowerCase();
-      // Embedded Instagram post / reel
-      if (p.embed && plat === 'instagram') {
-        needsIG = true;
-        var u = String(p.url).split('?')[0];
-        return '<div class="post-embed"><blockquote class="instagram-media" ' +
-          'data-instgrm-permalink="' + esc(u) + '?utm_source=ig_embed" data-instgrm-version="14" ' +
-          'style="background:#fff;border:0;border-radius:14px;margin:0 auto;max-width:540px;width:100%"></blockquote></div>';
-      }
-      // Embedded X / Twitter post
-      if (p.embed && (plat === 'x' || plat === 'twitter')) {
-        needsTW = true;
-        return '<div class="post-embed post-embed--x"><blockquote class="twitter-tweet" data-dnt="true">' +
-          '<a href="' + esc(p.url) + '"></a></blockquote></div>';
-      }
+      if (p.embed && plat === 'instagram') return placeholder(p, i, 'Instagram');
+      if (p.embed && (plat === 'x' || plat === 'twitter')) return placeholder(p, i, 'X');
       // Text mention card
       var img = p.image
         ? '<a class="post__img" href="' + esc(p.url) + '" target="_blank" rel="noopener" style="background-image:url(\'' + encodeURI(p.image) + '\')"></a>'
@@ -215,26 +229,26 @@ document.getElementById('year').textContent = new Date().getFullYear();
         '</div></article>';
     }).join('');
 
-    if (needsIG) {
-      if (window.instgrm && window.instgrm.Embeds) {
-        window.instgrm.Embeds.process();
-      } else if (!document.getElementById('ig-embed-js')) {
-        var s = document.createElement('script');
-        s.id = 'ig-embed-js'; s.async = true; s.src = 'https://www.instagram.com/embed.js';
-        s.onload = function () { if (window.instgrm) window.instgrm.Embeds.process(); };
-        document.body.appendChild(s);
+    leadWrap.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-embed]');
+      if (!btn) return;
+      var p = leaders[btn.dataset.embed];
+      var isX = p.platform.toLowerCase() !== 'instagram';
+      var box = btn.closest('.post-embed');
+      // Keep the link: X and Instagram sometimes refuse to show a post.
+      var link = box.querySelector('.post__link');
+      box.innerHTML = embedHtml(p, isX);
+      box.appendChild(link);
+      if (isX) {
+        loadScript('tw-embed-js', 'https://platform.twitter.com/widgets.js', function () {
+          if (window.twttr && window.twttr.widgets) window.twttr.widgets.load(box);
+        });
+      } else {
+        loadScript('ig-embed-js', 'https://www.instagram.com/embed.js', function () {
+          if (window.instgrm) window.instgrm.Embeds.process();
+        });
       }
-    }
-    if (needsTW) {
-      if (window.twttr && window.twttr.widgets) {
-        window.twttr.widgets.load(leadWrap);
-      } else if (!document.getElementById('tw-embed-js')) {
-        var tw = document.createElement('script');
-        tw.id = 'tw-embed-js'; tw.async = true; tw.src = 'https://platform.twitter.com/widgets.js';
-        tw.onload = function () { if (window.twttr && window.twttr.widgets) window.twttr.widgets.load(leadWrap); };
-        document.body.appendChild(tw);
-      }
-    }
+    });
   }
 
   // ---- Press coverage ----
