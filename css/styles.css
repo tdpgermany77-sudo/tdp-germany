@@ -371,6 +371,12 @@ h2 { line-height: 1.15; }
 .feature-event__meta li span { flex: none; width: 26px; text-align: center; font-size: 1.1rem; }
 .feature-event__actions { margin-top: auto; display: flex; gap: 12px; flex-wrap: wrap; }
 
+.feature-event + .feature-event { margin-top: 36px; }
+.feature-event--square { align-items: center; }
+.feature-event--square .feature-event__note { margin-top: 12px; }
+.feature-event--square .feature-event__poster { display: block; max-height: none; }
+.feature-event--square .feature-event__poster img { width: 100%; height: auto; }
+
 /* ===== Event Gallery (year cards) ===== */
 .gallery-years { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 .gallery-year {
