@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Meet &amp; Greet Registration, 16 January 2027 in Munich | NRI TDP Germany</title>
   <meta name="description" content="Register for the NRI TDP Germany Meet &amp; Greet in Munich on Saturday, 16 January 2027, 18:00 to 21:00 CET." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.tdpgermany.org/meet-greet.html" />
+  <meta property="og:title" content="Meet &amp; Greet in Munich, 16 January 2027 | NRI TDP Germany" />
+  <meta property="og:description" content="With Dr. Pilli Guru Raja Garu and Dr. Vemuri Ravi Kumar Garu. 18:00 to 21:00 CET, Weihenstephaner Str. 10, 81673 München. Register here." />
+  <meta property="og:image" content="https://www.tdpgermany.org/eventsandgallery/upcomingevents/meet-greet-2027/web/poster.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="1200" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/webp" href="logos/tdp-germany-logo.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,52 +34,53 @@
   <section class="mg-hero">
     <div class="container">
       <h1>Meet &amp; Greet</h1>
-      <p class="mg-guests">with <b>Dr. Pill Guru Raja Garu</b>, Global NRI TDP President<br />&amp; <b>Dr. Vemuri Ravi Kumar Garu</b>, APNRTS President</p>
+      <p class="mg-guests">with <b>Dr. Pilli Guru Raja Garu</b>, Global NRI TDP President<br />&amp; <b>Dr. Vemuri Ravi Kumar Garu</b>, APNRTS President</p>
       <p class="mg-facts">Saturday, 16 January 2027, 18:00 to 21:00 CET<br />
         <a href="https://www.google.com/maps/search/?api=1&amp;query=Weihenstephaner+Str.+10%2C+81673+M%C3%BCnchen" target="_blank" rel="noopener">Weihenstephaner Str. 10, 81673 München</a></p>
     </div>
   </section>
 
   <main class="container mg-main">
+    <img class="mg-poster" src="eventsandgallery/upcomingevents/meet-greet-2027/web/poster.jpg" width="1200" height="1200" alt="Meet &amp; Greet poster: Dr. Pilli Guru Raja Garu, Global NRI TDP President, and Dr. Vemuri Ravi Kumar Garu, APNRTS President. 16 January 2027, 6 PM to 9 PM, Weihenstephaner Str. 10, 81673 München." />
     <form class="mg-card" id="mgForm" novalidate>
       <h2>Contact Information</h2>
-      <p class="mg-muted">All questions are required.</p>
+      <p class="mg-muted">All fields are mandatory <span class="mg-req" aria-hidden="true">*</span>.</p>
 
-      <div class="mg-field"><label for="f-name">Name</label>
+      <div class="mg-field"><label for="f-name">Name <span class="mg-req" aria-hidden="true">*</span></label>
         <input id="f-name" name="name" type="text" required minlength="2" maxlength="120" autocomplete="name" /></div>
 
-      <fieldset class="mg-field"><legend>Gender</legend>
+      <fieldset class="mg-field"><legend>Gender <span class="mg-req" aria-hidden="true">*</span></legend>
         <label><input type="radio" name="gender" value="Male" required /> Male</label>
         <label><input type="radio" name="gender" value="Female" /> Female</label></fieldset>
 
-      <div class="mg-field"><label for="f-email">Email</label>
+      <div class="mg-field"><label for="f-email">Email <span class="mg-req" aria-hidden="true">*</span></label>
         <input id="f-email" name="email" type="email" required maxlength="200" autocomplete="email" /></div>
 
-      <div class="mg-field"><label for="f-phone">Phone Number</label>
+      <div class="mg-field"><label for="f-phone">Phone Number <span class="mg-req" aria-hidden="true">*</span></label>
         <input id="f-phone" name="phone" type="tel" required minlength="6" maxlength="30" autocomplete="tel" placeholder="+49 …" /></div>
 
-      <div class="mg-field"><label for="f-from">From which city and state (your residence location) in Germany or elsewhere in Europe will you be traveling to attend the event?</label>
+      <div class="mg-field"><label for="f-from">From which city and state (your residence location) in Germany or elsewhere in Europe will you be traveling to attend the event? <span class="mg-req" aria-hidden="true">*</span></label>
         <input id="f-from" name="travel_from" type="text" required minlength="2" maxlength="200" /></div>
 
-      <div class="mg-field"><label for="f-mode">How do you plan to travel to the venue in Munich? Please specify your mode of transport (e.g., car, private vehicle, or public transport).</label>
+      <div class="mg-field"><label for="f-mode">How do you plan to travel to the venue in Munich? Please specify your mode of transport (e.g., car, private vehicle, or public transport). <span class="mg-req" aria-hidden="true">*</span></label>
         <textarea id="f-mode" name="travel_mode" rows="2" required minlength="2" maxlength="500"></textarea></div>
 
-      <fieldset class="mg-field"><legend>Dietary (Dinner) choice? (Yeah… Saturday)</legend>
+      <fieldset class="mg-field"><legend>Dietary (Dinner) choice? (Yeah… Saturday) <span class="mg-req" aria-hidden="true">*</span></legend>
         <label><input type="radio" name="diet" value="Non Vegetarian" required /> Non Vegetarian</label>
         <label><input type="radio" name="diet" value="Vegetarian" /> Vegetarian</label></fieldset>
 
-      <div class="mg-field"><label for="f-children">Will any children (aged 14 or below) be accompanying you to the event? If yes, please specify how many.</label>
+      <div class="mg-field"><label for="f-children">Will any children (aged 14 or below) be accompanying you to the event? If yes, please specify how many. <span class="mg-req" aria-hidden="true">*</span></label>
         <p class="mg-muted" id="childHelp">For adult/above 14 attendees accompanying you, please complete a separate registration form for each person (one adult = one registration form). It's okay to fill the form for others (your friends / family members), but please fill one registration form for each one.</p>
         <select id="f-children" name="children" required aria-describedby="childHelp">
           <option value="">Choose</option><option value="0">None</option><option>1</option><option>2</option><option>3</option>
         </select></div>
 
-      <fieldset class="mg-field"><legend>Are you a member of NRI TDP (<a href="https://nritdp.com/" target="_blank" rel="noopener">https://nritdp.com/</a>)</legend>
+      <fieldset class="mg-field"><legend>Are you a member of NRI TDP (<a href="https://nritdp.com/" target="_blank" rel="noopener">https://nritdp.com/</a>) <span class="mg-req" aria-hidden="true">*</span></legend>
         <label><input type="radio" name="nri_tdp_member" value="Yes" required /> Yes</label>
         <label><input type="radio" name="nri_tdp_member" value="No" /> No</label></fieldset>
 
       <div class="mg-field mg-consent">
-        <label><input type="checkbox" name="consent" required /> <span>I agree that NRI TDP Germany stores these details, including my NRI TDP membership, to organise this event and contact me about it. I can ask for them to be deleted at any time: <a href="mailto:tdpgermany77@gmail.com">tdpgermany77@gmail.com</a>.</span></label></div>
+        <label><input type="checkbox" name="consent" required /> <span>I agree that NRI TDP Germany stores these details, including my NRI TDP membership, to organise this event and contact me about it. I can ask for them to be deleted at any time: <a href="mailto:tdpgermany77@gmail.com">tdpgermany77@gmail.com</a>. <span class="mg-req" aria-hidden="true">*</span></span></label></div>
 
       <input type="text" name="website" class="mg-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <p class="mg-error" id="mgError" role="alert" hidden></p>
