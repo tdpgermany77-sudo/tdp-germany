@@ -98,7 +98,10 @@ ${SITE} | Privacy Policy: ${SITE}/privacy.html
 
 // Sends one confirmation per row in a single request and records who was emailed. Returns { sent, failed, error }.
 export async function sendConfirmations(env, rows) {
-  if (!env.RESEND_API_KEY) return { sent: 0, failed: rows.length, error: 'not_set_up' };
+  if (!env.RESEND_API_KEY?.trim()) {
+    console.error('RESEND_API_KEY is missing or empty');
+    return { sent: 0, failed: rows.length, error: 'not_set_up' };
+  }
   if (!rows.length) return { sent: 0, failed: 0 };
   // The same rows always give the same key, so a double click or a retry cannot send twice.
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(rows.map((r) => r.id).sort().join()));
@@ -121,15 +124,17 @@ export async function sendConfirmations(env, rows) {
     return { sent: 0, failed: rows.length, error: 'unreachable' };
   }
   if (!res.ok) {
-    console.error('resend refused', res.status, body?.name);
+    console.error('resend refused', res.status, body?.name, body?.message);
     const error = res.status === 401 ? 'invalid_api_key' : body?.name || `http_${res.status}`;
     return { sent: 0, failed: rows.length, error };
   }
+  if (body.errors?.length) console.error('resend rejected', JSON.stringify(body.errors).slice(0, 500));
   const bad = new Set((body.errors || []).map((e) => e.index));
+  const error = (body.errors || []).some((e) => /domain .* not verified/i.test(e.message)) ? 'domain_not_verified' : 'address';
   const sent = rows.filter((_, i) => !bad.has(i));
   if (sent.length) {
     const stmt = env.DB.prepare("UPDATE meet_greet_2027 SET email_sent_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') WHERE id = ?");
     await env.DB.batch(sent.map((r) => stmt.bind(r.id)));
   }
-  return { sent: sent.length, failed: bad.size, ...(bad.size && { error: 'address' }) };
+  return { sent: sent.length, failed: bad.size, ...(bad.size && { error }) };
 }

@@ -127,6 +127,7 @@
     daily_quota_exceeded: "Resend's free daily limit is used up. Send the rest tomorrow.",
     monthly_quota_exceeded: "Resend's free monthly limit is used up.",
     address: 'Resend rejected some addresses. Check the ones still marked "Not sent".',
+    domain_not_verified: 'Resend says tdpgermany.org is not verified in the account this API key belongs to.',
     validation_error: 'Resend refused to send. Check that tdpgermany.org is verified in Resend.',
     invalid_api_key: 'The Resend API key is not valid. Set it again in Cloudflare.',
     not_set_up: 'Resend is not connected in Cloudflare yet.',
