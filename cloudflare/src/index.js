@@ -1,4 +1,6 @@
-// POST /meet-greet saves one registration. There is deliberately no public way to read entries.
+// POST /meet-greet saves one registration. Entries can only be read through /admin (see admin.js).
+import { admin } from './admin.js';
+
 const text = (min, max) => (v) => {
   const s = typeof v === 'string' ? v.trim() : '';
   return s.length >= min && s.length <= max ? s : null;
@@ -26,14 +28,17 @@ export default {
     if (allowed) headers['Access-Control-Allow-Origin'] = origin;
     const reply = (status, body) => Response.json(body, { status, headers });
 
-    if (new URL(request.url).pathname !== '/meet-greet') return reply(404, { error: 'not_found' });
+    const path = new URL(request.url).pathname;
+    const isAdmin = path.startsWith('/admin/');
+    if (path !== '/meet-greet' && !isAdmin) return reply(404, { error: 'not_found' });
     if (!allowed) return reply(403, { error: 'origin' });
     if (request.method === 'OPTIONS') {
       return new Response(null, {
         status: 204,
-        headers: { ...headers, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' },
+        headers: { ...headers, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400' },
       });
     }
+    if (isAdmin) return admin(request, env, path, reply);
     if (request.method !== 'POST') return reply(405, { error: 'method' });
 
     const { success } = await env.LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || 'local' });

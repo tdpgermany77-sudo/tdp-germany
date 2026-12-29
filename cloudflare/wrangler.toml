@@ -16,3 +16,8 @@ migrations_dir = "migrations"
 name = "LIMITER"
 namespace_id = "7301"
 simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "LOGIN_LIMITER"
+namespace_id = "7302"
+simple = { limit = 5, period = 60 }

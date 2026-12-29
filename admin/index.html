@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Registrations | NRI TDP Germany</title>
+  <link rel="icon" type="image/webp" href="/logos/tdp-germany-logo.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/meet-greet.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body class="mg ad">
+  <header class="header">
+    <div class="container header__inner">
+      <a class="brand" href="/">
+        <img src="/logos/tdp-germany-logo.webp" alt="TDP Germany logo" class="brand__logo" />
+        <span class="brand__text"><strong>TDP Germany</strong><small>Organisers</small></span>
+      </a>
+      <button type="button" class="btn btn--ghost" id="logout" hidden>Log out</button>
+    </div>
+  </header>
+
+  <main class="container ad-main">
+    <form class="mg-card ad-login" id="login">
+      <h1>Organiser login</h1>
+      <div class="mg-field"><label for="pw">Password</label>
+        <input id="pw" type="password" required autocomplete="current-password" /></div>
+      <p class="mg-error" id="loginError" role="alert" hidden></p>
+      <button type="submit" class="btn btn--primary" id="loginBtn">Log in</button>
+    </form>
+
+    <section id="panel" hidden>
+      <h1>Meet &amp; Greet registrations</h1>
+      <p class="mg-muted">Munich, Saturday 16 January 2027. <span id="updated"></span></p>
+      <dl class="ad-stats" id="stats"></dl>
+      <div class="ad-tools">
+        <input type="search" id="search" placeholder="Search name, email, phone or city" aria-label="Search registrations" />
+        <button type="button" class="btn btn--ghost" id="refresh">Refresh</button>
+        <button type="button" class="btn btn--primary" id="csv">Download CSV</button>
+      </div>
+      <p class="mg-error" id="panelError" role="alert" hidden></p>
+      <div class="ad-tablewrap" tabindex="0" role="region" aria-label="Registrations table">
+        <table class="ad-table"><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table>
+        <p class="ad-empty" id="empty" hidden></p>
+      </div>
+    </section>
+  </main>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
