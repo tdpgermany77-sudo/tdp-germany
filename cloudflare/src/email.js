@@ -58,11 +58,11 @@ ${guests.map(([n, t]) => `<p style="margin:0 0 8px;font-size:16px;line-height:1.
 <table ${table}>${rows(details)}</table>
 </td></tr>
 <tr><td style="padding:18px 32px 30px;color:#1f1608;font-size:16px;line-height:1.6">
-<p style="margin:0 0 16px">If something is wrong or your plans change, just reply to this email.</p>
+<p style="margin:0 0 16px;padding:14px 18px;background:#fdf3df;border-radius:8px">Questions, corrections or a change of plans? Please write to us at<br><a href="mailto:${CONTACT}" style="color:#b3170c;font-size:18px;font-weight:bold">${CONTACT}</a></p>
 <p style="margin:0">See you in Munich!<br><b>Team NRI TDP Germany</b></p>
 </td></tr>
 <tr><td align="center" bgcolor="#1f1608" style="background:#1f1608;padding:20px 28px;color:#d9ccb4;font-size:13px;line-height:1.6">
-You received this email because this address was used to register for the Meet &amp; Greet. If that was not you, reply and we will delete the registration.<br>
+You received this email because this address was used to register for the Meet &amp; Greet. If that was not you, write to <a href="mailto:${CONTACT}" style="color:#ffc72c">${CONTACT}</a> and we will delete the registration.<br>
 <a href="${SITE}" style="color:#ffc72c">www.tdpgermany.org</a> &nbsp;·&nbsp; <a href="${SITE}/privacy.html" style="color:#ffc72c">Privacy Policy</a>
 </td></tr>
 </table></td></tr></table></body></html>`;
@@ -85,12 +85,12 @@ ${guests.map((g) => g.join(', ')).join('\n')}
 YOUR REGISTRATION
 ${lines(details)}
 
-If something is wrong or your plans change, just reply to this email.
+Questions, corrections or a change of plans? Please write to us at ${CONTACT}
 
 See you in Munich!
 Team NRI TDP Germany
 
-You received this email because this address was used to register for the Meet & Greet. If that was not you, reply and we will delete the registration.
+You received this email because this address was used to register for the Meet & Greet. If that was not you, write to ${CONTACT} and we will delete the registration.
 ${SITE} | Privacy Policy: ${SITE}/privacy.html
 `;
   return { subject: 'Confirmed: Meet & Greet in Munich, 16 January 2027', html, text };
