@@ -1,0 +1,18 @@
+# Form storage for www.tdpgermany.org: the page is on GitHub Pages, this Worker saves entries in D1.
+name = "tdpgermany-forms"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://www.tdpgermany.org,https://tdpgermany.org"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tdpgermany-forms"
+database_id = "7a9227f7-ed87-4e96-9d3c-f09b8251d1f8"
+migrations_dir = "migrations"
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "7301"
+simple = { limit = 10, period = 60 }

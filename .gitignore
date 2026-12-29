@@ -7,3 +7,4 @@ logos/*-original.png
 leader-photos/*.jpg
 eventsandgallery/event-gallery/**/*.JPG
 welcome-photos/*.jpg
+.wrangler/

@@ -1,0 +1,44 @@
+/* ===== Meet & Greet registration (extends styles.css tokens) ===== */
+body.mg { background: var(--cream); min-height: 100vh; display: flex; flex-direction: column; }
+.mg [hidden] { display: none; }
+.mg .btn { font-family: inherit; }
+.mg .btn:disabled { opacity: .65; cursor: progress; transform: none; }
+.mg .header .btn { white-space: nowrap; }
+.mg-hero { background: linear-gradient(135deg, #cf3f10 0%, var(--red-deep) 100%); color: #fff; padding: 44px 0 84px; text-align: center; }
+.mg-hero h1 { font-size: clamp(2.2rem, 7vw, 3.4rem); font-weight: 800; line-height: 1.1; }
+.mg-guests { margin: 12px 0 18px; font-size: 1.05rem; }
+.mg-facts { font-weight: 600; }
+.mg-facts a { text-decoration: underline; text-underline-offset: 3px; }
+
+.mg-main { flex: 1; max-width: 720px; margin-top: -48px; padding-bottom: 48px; }
+.mg-card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 32px; }
+.mg-card h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+.mg-muted { color: var(--muted); font-size: .88rem; font-weight: 400; }
+
+.mg-field { border: 0; margin-top: 26px; min-width: 0; }
+.mg-field > label, .mg-field legend { display: block; font-weight: 600; font-size: .97rem; line-height: 1.5; }
+.mg-field legend a, .mg-consent a, .mg-foot a { color: var(--red-deep); text-decoration: underline; }
+.mg-field > input, .mg-field textarea, .mg-field select {
+  display: block; width: 100%; margin-top: 8px; padding: 12px 14px; font: inherit; color: inherit;
+  border: 1.5px solid #a89a82; border-radius: 10px; background: #fff;
+}
+.mg-field textarea { resize: vertical; }
+.mg-field select { max-width: 200px; }
+.mg fieldset label { font-weight: 400; display: flex; gap: 10px; align-items: center; padding: 8px 0; cursor: pointer; }
+.mg fieldset legend { margin-bottom: 4px; }
+.mg-field input[type=radio], .mg-field input[type=checkbox] { accent-color: var(--red-deep); width: 20px; height: 20px; flex: none; }
+.mg-consent > label { display: flex; gap: 12px; align-items: flex-start; font-weight: 400; font-size: .9rem; cursor: pointer; }
+.mg :focus-visible { outline: 3px solid var(--gold-deep); outline-offset: 2px; }
+.mg-field.is-invalid > input, .mg-field.is-invalid textarea, .mg-field.is-invalid select { border-color: var(--red); background: #fff5f4; }
+.mg-msg { color: var(--red-deep); font-size: .86rem; font-weight: 500; margin-top: 6px; }
+.mg-error { background: #fdecea; color: var(--red-deep); padding: 12px 14px; border-radius: 10px; margin-top: 22px; }
+.mg-card > .btn { margin-top: 26px; }
+.mg-hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
+.mg-done:focus { outline: none; }
+.mg-done p { margin-top: 10px; }
+.mg-foot { text-align: center; padding: 20px; font-size: .84rem; color: var(--muted); }
+
+@media (max-width: 560px) {
+  .mg-card { padding: 24px 18px; }
+  .mg .header .btn { padding: 8px 14px; font-size: .82rem; }
+}

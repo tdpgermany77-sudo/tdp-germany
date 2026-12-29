@@ -1,0 +1,71 @@
+// POST /meet-greet saves one registration. There is deliberately no public way to read entries.
+const text = (min, max) => (v) => {
+  const s = typeof v === 'string' ? v.trim() : '';
+  return s.length >= min && s.length <= max ? s : null;
+};
+const oneOf = (...options) => (v) => (options.includes(v) ? v : null);
+
+const FIELDS = {
+  name: text(2, 120),
+  gender: oneOf('Male', 'Female'),
+  email: (v) => { const s = text(5, 200)(v); return s && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : null; },
+  phone: (v) => { const s = text(6, 30)(v); return s && /^[+()\d\s/.-]+$/.test(s) && s.replace(/\D/g, '').length >= 6 ? s : null; },
+  travel_from: text(2, 200),
+  travel_mode: text(2, 500),
+  diet: oneOf('Non Vegetarian', 'Vegetarian'),
+  children: (v) => { const s = oneOf('0', '1', '2', '3')(v); return s === null ? null : Number(s); },
+  nri_tdp_member: oneOf('Yes', 'No'),
+};
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get('Origin');
+    const allowed = env.ALLOWED_ORIGINS.split(',').includes(origin);
+    const headers = { Vary: 'Origin', 'Cache-Control': 'no-store' };
+    if (allowed) headers['Access-Control-Allow-Origin'] = origin;
+    const reply = (status, body) => Response.json(body, { status, headers });
+
+    if (new URL(request.url).pathname !== '/meet-greet') return reply(404, { error: 'not_found' });
+    if (!allowed) return reply(403, { error: 'origin' });
+    if (request.method === 'OPTIONS') {
+      return new Response(null, {
+        status: 204,
+        headers: { ...headers, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' },
+      });
+    }
+    if (request.method !== 'POST') return reply(405, { error: 'method' });
+
+    const { success } = await env.LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || 'local' });
+    if (!success) return reply(429, { error: 'too_many' });
+
+    const raw = await request.text();
+    if (raw.length > 8000) return reply(413, { error: 'too_large' });
+    let body;
+    try { body = JSON.parse(raw); } catch { return reply(400, { error: 'json' }); }
+    if (!body || typeof body !== 'object') return reply(400, { error: 'json' });
+    if (body.website) return reply(200, { ok: true }); // hidden field: only bots fill it in
+
+    const row = {};
+    const invalid = [];
+    for (const [key, check] of Object.entries(FIELDS)) {
+      row[key] = check(body[key]);
+      if (row[key] === null) invalid.push(key);
+    }
+    if (body.consent !== true) invalid.push('consent');
+    if (invalid.length) return reply(422, { error: 'invalid', fields: invalid });
+    if (!UUID.test(body.id)) return reply(400, { error: 'id' });
+
+    const keys = Object.keys(FIELDS);
+    try {
+      // The page reuses its id when it retries, so a lost reply never creates a second entry.
+      await env.DB.prepare(
+        `INSERT INTO meet_greet_2027 (id, ${keys.join(', ')}) VALUES (?${', ?'.repeat(keys.length)}) ON CONFLICT(id) DO NOTHING`,
+      ).bind(body.id, ...keys.map((k) => row[k])).run();
+    } catch (err) {
+      console.error('insert failed', err.message);
+      return reply(500, { error: 'storage' });
+    }
+    return reply(200, { ok: true });
+  },
+};
