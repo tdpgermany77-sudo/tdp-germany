@@ -9,6 +9,9 @@
 .ad-tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 .ad-tools input { flex: 1 1 260px; min-width: 0; padding: 11px 16px; font: inherit; border: 1.5px solid #a89a82; border-radius: 10px; background: #fff; }
 .ad-tools .btn { padding: 11px 22px; }
+/* Confirmation emails */
+.ad-mail { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 14px; }
+.ad-mail .btn { padding: 11px 22px; }
 .ad .mg-error { margin: 0 0 14px; }
 .ad-login .mg-error { margin-top: 18px; }
 .ad-tablewrap { background: #fff; border-radius: 12px; box-shadow: var(--shadow-sm); overflow-x: auto; }

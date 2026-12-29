@@ -1,5 +1,6 @@
 // POST /meet-greet saves one registration. Entries can only be read through /admin (see admin.js).
 import { admin } from './admin.js';
+import { sendConfirmations } from './email.js';
 
 const text = (min, max) => (v) => {
   const s = typeof v === 'string' ? v.trim() : '';
@@ -21,7 +22,7 @@ const FIELDS = {
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin');
     const allowed = env.ALLOWED_ORIGINS.split(',').includes(origin);
     const headers = { Vary: 'Origin', 'Cache-Control': 'no-store' };
@@ -64,9 +65,11 @@ export default {
     const keys = Object.keys(FIELDS);
     try {
       // The page reuses its id when it retries, so a lost reply never creates a second entry.
-      await env.DB.prepare(
+      const saved = await env.DB.prepare(
         `INSERT INTO meet_greet_2027 (id, ${keys.join(', ')}) VALUES (?${', ?'.repeat(keys.length)}) ON CONFLICT(id) DO NOTHING`,
       ).bind(body.id, ...keys.map((k) => row[k])).run();
+      // Runs after the reply: an email problem never affects the registration, and /admin can send it later.
+      if (saved.meta.changes === 1) ctx.waitUntil(sendConfirmations(env, [{ ...row, id: body.id }]).catch((err) => console.error('email failed', err.message)));
     } catch (err) {
       console.error('insert failed', err.message);
       return reply(500, { error: 'storage' });

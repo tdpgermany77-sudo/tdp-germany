@@ -5,6 +5,7 @@ compatibility_date = "2026-11-01"
 
 [vars]
 ALLOWED_ORIGINS = "https://www.tdpgermany.org,https://tdpgermany.org"
+EMAIL_FROM = "NRI TDP Germany <events@tdpgermany.org>"
 
 [[d1_databases]]
 binding = "DB"

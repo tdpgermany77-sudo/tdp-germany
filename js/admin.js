@@ -17,8 +17,11 @@
     ['Dinner', (r) => r.diet],
     ['Children', (r) => String(r.children)],
     ['NRI TDP member', (r) => r.nri_tdp_member],
+    ['Confirmation email', (r) => (r.email_sent_at ? when(r.email_sent_at) : 'Not sent'), 'nowrap'],
   ];
   let all = [];
+  let emailReady = false;
+  const people = (n) => (n === 1 ? '1 person' : `${n} people`);
 
   const el = (tag, text, cls) => {
     const n = document.createElement(tag);
@@ -49,6 +52,13 @@
     ];
     $('stats').replaceChildren(...stats.map(([label, n]) => { const d = el('div'); d.append(el('dt', label), el('dd', n)); return d; }));
 
+    const unsent = all.filter((r) => !r.email_sent_at).length;
+    $('mail').hidden = !emailReady || !unsent;
+    $('mail').textContent = `Send confirmation to ${people(unsent)}`;
+    $('mailInfo').textContent = !emailReady ? 'Confirmation emails are off until Resend is connected in Cloudflare.'
+      : unsent ? `${people(unsent)} ${unsent === 1 ? 'has' : 'have'} not received the confirmation email yet.`
+        : all.length ? 'Everyone registered has been sent the confirmation email.' : '';
+
     const list = filtered();
     $('rows').replaceChildren(...list.map((r) => {
       const tr = el('tr');
@@ -74,7 +84,9 @@
         return show('loginError', 'Please log in again.');
       }
       if (!res.ok) throw new Error(res.status);
-      all = (await res.json()).registrations;
+      const data = await res.json();
+      all = data.registrations;
+      emailReady = data.emailReady === true;
       show('panelError', '');
       show('updated', `Updated ${when(Date.now())}.`);
       view(true);
@@ -110,6 +122,32 @@
   $('logout').addEventListener('click', () => { sessionStorage.removeItem(KEY); view(false); });
   $('refresh').addEventListener('click', load);
   $('search').addEventListener('input', render);
+
+  const MAIL_ERRORS = {
+    daily_quota_exceeded: "Resend's free daily limit is used up. Send the rest tomorrow.",
+    monthly_quota_exceeded: "Resend's free monthly limit is used up.",
+    address: 'Resend rejected some addresses. Check the ones still marked "Not sent".',
+    validation_error: 'Resend refused to send. Check that tdpgermany.org is verified in Resend.',
+    invalid_api_key: 'The Resend API key is not valid. Set it again in Cloudflare.',
+    not_set_up: 'Resend is not connected in Cloudflare yet.',
+  };
+  $('mail').addEventListener('click', async () => {
+    const n = all.filter((r) => !r.email_sent_at).length;
+    if (!confirm(`Send the confirmation email to ${people(n)} now? This cannot be undone.`)) return;
+    $('mail').disabled = true;
+    let problem = '';
+    try {
+      const res = await fetch(API + 'send-confirmations', { method: 'POST', headers: { Authorization: `Bearer ${sessionStorage.getItem(KEY)}` } });
+      const result = await res.json();
+      if (res.ok && result.error) problem = `${result.sent} sent, ${result.failed} not sent. ${MAIL_ERRORS[result.error] || `Resend reported: ${result.error}.`}`;
+      else if (!res.ok && res.status !== 401) problem = 'The emails could not be sent. Please try again.';
+    } catch {
+      problem = 'We could not reach the server. Press Refresh to see which emails were sent.';
+    }
+    await load();
+    if (problem) show('panelError', problem);
+    $('mail').disabled = false;
+  });
 
   $('csv').addEventListener('click', () => {
     // A leading apostrophe stops spreadsheets from running text such as "=..." as a formula.

@@ -1,4 +1,6 @@
 // Organiser access. ADMIN_PASSWORD is a Cloudflare secret; until it is set (12+ characters) everything stays locked.
+import { sendConfirmations } from './email.js';
+
 const enc = new TextEncoder();
 const HOURS = 8;
 const sha = (s) => crypto.subtle.digest('SHA-256', enc.encode(s));
@@ -24,11 +26,18 @@ export async function admin(request, env, path, reply) {
     return reply(200, { token: `${exp}.${await sign(env, exp)}` });
   }
 
-  if (path === '/admin/registrations' && request.method === 'GET') {
+  const list = path === '/admin/registrations' && request.method === 'GET';
+  const send = path === '/admin/send-confirmations' && request.method === 'POST';
+  if (list || send) {
     const [, exp, sig] = /^Bearer (\d{13})\.([0-9a-f]{64})$/.exec(request.headers.get('Authorization') || '') || [];
     if (!exp || Number(exp) < Date.now() || !(await same(sig, await sign(env, exp)))) return reply(401, { error: 'login' });
+    if (send) {
+      // Resend accepts 100 emails per request, which is also the free daily limit.
+      const { results: unsent } = await env.DB.prepare('SELECT * FROM meet_greet_2027 WHERE email_sent_at IS NULL ORDER BY created_at, id LIMIT 100').all();
+      return reply(200, await sendConfirmations(env, unsent));
+    }
     const { results } = await env.DB.prepare('SELECT * FROM meet_greet_2027 ORDER BY created_at DESC, id').all();
-    return reply(200, { registrations: results });
+    return reply(200, { registrations: results, emailReady: Boolean(env.RESEND_API_KEY) });
   }
   return reply(404, { error: 'not_found' });
 }
