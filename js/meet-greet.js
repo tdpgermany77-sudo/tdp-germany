@@ -74,6 +74,9 @@
         form.hidden = true;
         done.hidden = false;
         done.focus();
+      } else if (reply.error === 'full' && reply.left > 0) {
+        const places = reply.left === 1 ? 'Only 1 place is' : `Only ${reply.left} places are`;
+        showError(`${places} left, but your registration is for ${1 + Number(data.children)} people including children. Please write to tdpgermany77@gmail.com.`);
       } else if (reply.error === 'full') {
         showClosed();
         closed.focus();

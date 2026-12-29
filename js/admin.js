@@ -48,7 +48,7 @@
     const kids = all.reduce((n, r) => n + r.children, 0);
     const count = (key, value) => all.filter((r) => r[key] === value).length;
     const stats = [
-      [max ? `Registrations (closes at ${max})` : 'Registrations', all.length], ['Children', kids], ['Total people', all.length + kids],
+      ['Registrations', all.length], ['Children', kids], [max ? `Total people (closes at ${max})` : 'Total people', all.length + kids],
       ['Vegetarian', count('diet', 'Vegetarian')], ['Non vegetarian', count('diet', 'Non Vegetarian')], ['NRI TDP members', count('nri_tdp_member', 'Yes')],
     ];
     $('stats').replaceChildren(...stats.map(([label, n]) => { const d = el('div'); d.append(el('dt', label), el('dd', n)); return d; }));

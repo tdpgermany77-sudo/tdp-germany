@@ -1,4 +1,4 @@
-// POST /meet-greet saves one registration until MAX_REGISTRATIONS is reached; GET only says whether it is still open. Entries can only be read through /admin (see admin.js).
+// POST /meet-greet saves one registration until MAX_PEOPLE (children included) is reached; GET only says whether it is still open. Entries can only be read through /admin (see admin.js).
 import { admin } from './admin.js';
 import { sendConfirmations } from './email.js';
 
@@ -21,6 +21,9 @@ const FIELDS = {
 };
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+const PEOPLE = 'SELECT coalesce(sum(1 + children), 0) AS n FROM meet_greet_2027';
+const placesLeft = async (env) => Math.max(0, Number(env.MAX_PEOPLE) - await env.DB.prepare(PEOPLE).first('n'));
+
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin');
@@ -41,8 +44,7 @@ export default {
     }
     if (isAdmin) return admin(request, env, path, reply);
     if (request.method === 'GET') {
-      const n = await env.DB.prepare('SELECT count(*) AS n FROM meet_greet_2027').first('n');
-      return reply(200, { open: n < Number(env.MAX_REGISTRATIONS) });
+      return reply(200, { open: await placesLeft(env) > 0 });
     }
     if (request.method !== 'POST') return reply(405, { error: 'method' });
 
@@ -71,12 +73,12 @@ export default {
       // The page reuses its id when it retries, so a lost reply never creates a second entry.
       const saved = await env.DB.prepare(
         `INSERT INTO meet_greet_2027 (id, ${keys.join(', ')}) SELECT ?${', ?'.repeat(keys.length)}
-         WHERE (SELECT count(*) FROM meet_greet_2027) < ? ON CONFLICT(id) DO NOTHING`,
-      ).bind(body.id, ...keys.map((k) => row[k]), Number(env.MAX_REGISTRATIONS)).run();
+         WHERE (${PEOPLE}) + ? <= ? ON CONFLICT(id) DO NOTHING`,
+      ).bind(body.id, ...keys.map((k) => row[k]), 1 + row.children, Number(env.MAX_PEOPLE)).run();
       if (saved.meta.changes !== 1) {
-        // Either a retry of an entry that is already saved, or every place is taken.
+        // Either a retry of an entry that is already saved, or not enough places are left.
         const known = await env.DB.prepare('SELECT 1 AS x FROM meet_greet_2027 WHERE id = ?').bind(body.id).first();
-        if (!known) return reply(409, { error: 'full' });
+        if (!known) return reply(409, { error: 'full', left: await placesLeft(env) });
       }
       // Runs after the reply: an email problem never affects the registration, and /admin can send it later.
       if (saved.meta.changes === 1) ctx.waitUntil(sendConfirmations(env, [{ ...row, id: body.id }]).catch((err) => console.error('email failed', err.message)));

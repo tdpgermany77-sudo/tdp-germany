@@ -37,7 +37,7 @@ export async function admin(request, env, path, reply) {
       return reply(200, await sendConfirmations(env, unsent));
     }
     const { results } = await env.DB.prepare('SELECT * FROM meet_greet_2027 ORDER BY created_at DESC, id').all();
-    return reply(200, { registrations: results, max: Number(env.MAX_REGISTRATIONS), emailReady: Boolean(env.RESEND_API_KEY?.trim()) });
+    return reply(200, { registrations: results, max: Number(env.MAX_PEOPLE), emailReady: Boolean(env.RESEND_API_KEY?.trim()) });
   }
   return reply(404, { error: 'not_found' });
 }
