@@ -21,7 +21,7 @@ export function confirmation(row) {
   ];
   const guests = [
     ['Dr. Pilli Guru Raja Garu', 'Global NRI TDP President'],
-    ['Dr. Vemuri Ravi Kumar Garu', 'APNRTS President'],
+    ['Dr. Vemuru Ravi Kumar Garu', 'APNRTS President'],
   ];
   const rows = (list) => list.map(([k, v]) => `<tr><td width="96" style="padding:7px 0;color:#75664f;font-size:15px;vertical-align:top">${k}</td><td style="padding:7px 0;color:#1f1608;font-size:16px;font-weight:bold;vertical-align:top">${esc(v)}</td></tr>`).join('');
   const table = 'role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
