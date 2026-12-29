@@ -507,6 +507,9 @@ h2 { line-height: 1.15; }
 }
 .join__form input:focus { outline: 3px solid var(--gold); }
 .join__form input[name="profession"] { grid-column: 1 / -1; }
+.join__consent { grid-column: 1 / -1; display: flex; gap: 12px; align-items: flex-start; font-size: .88rem; cursor: pointer; }
+.join__form .join__consent input { flex: none; width: 20px; height: 20px; margin-top: 2px; padding: 0; accent-color: var(--ink); }
+.join__consent a, .footer__legal { text-decoration: underline; }
 .join__form .btn { grid-column: 1 / -1; background: var(--ink); }
 .join__form .btn:disabled { opacity: .7; cursor: progress; }
 .join__form .btn:hover { background: #000; }
