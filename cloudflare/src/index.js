@@ -1,4 +1,4 @@
-// POST /meet-greet saves one registration. Entries can only be read through /admin (see admin.js).
+// POST /meet-greet saves one registration until MAX_REGISTRATIONS is reached; GET only says whether it is still open. Entries can only be read through /admin (see admin.js).
 import { admin } from './admin.js';
 import { sendConfirmations } from './email.js';
 
@@ -40,6 +40,10 @@ export default {
       });
     }
     if (isAdmin) return admin(request, env, path, reply);
+    if (request.method === 'GET') {
+      const n = await env.DB.prepare('SELECT count(*) AS n FROM meet_greet_2027').first('n');
+      return reply(200, { open: n < Number(env.MAX_REGISTRATIONS) });
+    }
     if (request.method !== 'POST') return reply(405, { error: 'method' });
 
     const { success } = await env.LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || 'local' });
@@ -66,8 +70,14 @@ export default {
     try {
       // The page reuses its id when it retries, so a lost reply never creates a second entry.
       const saved = await env.DB.prepare(
-        `INSERT INTO meet_greet_2027 (id, ${keys.join(', ')}) VALUES (?${', ?'.repeat(keys.length)}) ON CONFLICT(id) DO NOTHING`,
-      ).bind(body.id, ...keys.map((k) => row[k])).run();
+        `INSERT INTO meet_greet_2027 (id, ${keys.join(', ')}) SELECT ?${', ?'.repeat(keys.length)}
+         WHERE (SELECT count(*) FROM meet_greet_2027) < ? ON CONFLICT(id) DO NOTHING`,
+      ).bind(body.id, ...keys.map((k) => row[k]), Number(env.MAX_REGISTRATIONS)).run();
+      if (saved.meta.changes !== 1) {
+        // Either a retry of an entry that is already saved, or every place is taken.
+        const known = await env.DB.prepare('SELECT 1 AS x FROM meet_greet_2027 WHERE id = ?').bind(body.id).first();
+        if (!known) return reply(409, { error: 'full' });
+      }
       // Runs after the reply: an email problem never affects the registration, and /admin can send it later.
       if (saved.meta.changes === 1) ctx.waitUntil(sendConfirmations(env, [{ ...row, id: body.id }]).catch((err) => console.error('email failed', err.message)));
     } catch (err) {

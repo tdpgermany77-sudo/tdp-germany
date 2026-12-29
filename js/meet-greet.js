@@ -5,6 +5,7 @@
 
   const form = document.getElementById('mgForm');
   const done = document.getElementById('mgDone');
+  const closed = document.getElementById('mgClosed');
   const error = document.getElementById('mgError');
   const button = document.getElementById('mgSubmit');
   let id = null; // kept while retrying, so one person is never saved twice
@@ -15,6 +16,8 @@
   };
 
   const showError = (text) => { error.textContent = text; error.hidden = !text; };
+
+  const showClosed = () => { form.hidden = true; closed.hidden = false; };
 
   const MESSAGES = {
     email: 'Please enter a valid email address',
@@ -71,6 +74,9 @@
         form.hidden = true;
         done.hidden = false;
         done.focus();
+      } else if (reply.error === 'full') {
+        showClosed();
+        closed.focus();
       } else if (reply.fields) {
         markAll(reply.fields);
       } else if (res.status === 429) {
@@ -85,6 +91,9 @@
       button.textContent = 'Submit';
     }
   });
+
+  // If this check fails the form stays usable; the server refuses entries once it is full.
+  fetch(API).then((r) => r.json()).then((s) => { if (s.open === false && done.hidden) showClosed(); }).catch(() => {});
 
   document.getElementById('mgAgain').addEventListener('click', () => {
     done.hidden = true;

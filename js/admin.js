@@ -21,6 +21,7 @@
   ];
   let all = [];
   let emailReady = false;
+  let max = 0;
   const people = (n) => (n === 1 ? '1 person' : `${n} people`);
 
   const el = (tag, text, cls) => {
@@ -47,7 +48,7 @@
     const kids = all.reduce((n, r) => n + r.children, 0);
     const count = (key, value) => all.filter((r) => r[key] === value).length;
     const stats = [
-      ['Registrations', all.length], ['Children', kids], ['Total people', all.length + kids],
+      [max ? `Registrations (closes at ${max})` : 'Registrations', all.length], ['Children', kids], ['Total people', all.length + kids],
       ['Vegetarian', count('diet', 'Vegetarian')], ['Non vegetarian', count('diet', 'Non Vegetarian')], ['NRI TDP members', count('nri_tdp_member', 'Yes')],
     ];
     $('stats').replaceChildren(...stats.map(([label, n]) => { const d = el('div'); d.append(el('dt', label), el('dd', n)); return d; }));
@@ -87,6 +88,7 @@
       const data = await res.json();
       all = data.registrations;
       emailReady = data.emailReady === true;
+      max = data.max;
       show('panelError', '');
       show('updated', `Updated ${when(Date.now())}.`);
       view(true);
